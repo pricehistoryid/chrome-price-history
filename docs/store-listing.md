@@ -7,13 +7,13 @@ Everything a Chrome Web Store (CWS) or Firefox Add-ons (AMO) submission asks for
 | Field | Value |
 |---|---|
 | Name | Price History ID |
-| Version / format | 1.1.0, MV3 on Chrome and Firefox |
+| Version / format | 1.2.1, MV3 on Chrome and Firefox |
 | Firefox add-on ID | `pricehistory-id@pricehistory.id` — set in `wxt.config.ts`. Confirm it against the existing AMO listing before submitting; a mismatch creates a second, empty listing. |
 | Category | Shopping |
 | Homepage | https://pricehistory.id |
 | Support and privacy contact | https://github.com/pricehistoryid/chrome-price-history/issues |
 | Privacy policy | https://github.com/pricehistoryid/chrome-price-history/blob/main/docs/privacy-policy.md |
-| Store package | `.output/pricehistoryid-1.1.0-chrome.zip`, `.output/pricehistoryid-1.1.0-firefox.zip` |
+| Store package | `.output/pricehistoryid-1.2.1-chrome.zip`, `.output/pricehistoryid-1.2.1-firefox.zip` |
 
 ## Short description (CWS limit: 132 characters)
 
@@ -23,7 +23,7 @@ Everything a Chrome Web Store (CWS) or Firefox Add-ons (AMO) submission asks for
 
 **Riwayat harga di setiap halaman produk Tokopedia, Shopee, Blibli, dan Lazada.**
 
-Buka halaman produk apa pun di keempat marketplace itu dan lihat riwayat harganya: harga terbaru, harga terendah yang pernah tercatat, dan grafik tren harga dengan garis harga rata-rata. Tidak perlu membuka tab lain, tidak perlu akun.
+Buka halaman produk apa pun di keempat marketplace itu dan lihat harga terbaru, harga terendah, dan grafik tren harga. Tanpa akun, pengamatan hanya tersimpan di perangkat; masuk ke pricehistory.id untuk menyinkronkannya.
 
 **Yang Anda dapatkan**
 
@@ -34,7 +34,7 @@ Buka halaman produk apa pun di keempat marketplace itu dan lihat riwayat hargany
 
 **Privasi**
 
-Riwayat harga disimpan di peramban Anda. Harga yang terkumpul juga dikirim ke pricehistory.id agar riwayat produk tetap ada walau Anda berganti perangkat; rincian lengkapnya ada di kebijakan privasi. Tidak ada analitik, tidak ada iklan, dan tidak ada penjualan data.
+Riwayat harga disimpan di peramban Anda. Setelah masuk ke pricehistory.id, URL produk, harga, waktu pengamatan, dan metadata produk yang tersedia dikirim ke akun Anda; harga dan waktu dapat muncul di katalog publik tanpa menampilkan identitas akun Anda. Tidak ada analitik, iklan, atau penjualan data. Rincian ada di kebijakan privasi.
 
 **Catatan**
 
@@ -42,7 +42,7 @@ Ekstensi ini mendukung halaman produk di Tokopedia, Shopee, Blibli, dan Lazada. 
 
 ## English summary (for reviewers)
 
-Price History ID shows a price history chart on product pages at Tokopedia, Shopee, Blibli, and Lazada: the current price, the lowest price recorded so far, and an average-price line. Product pages are recorded as you browse; the price points are also sent to pricehistory.id, the operator's own service. No analytics, no ads, no third-party sharing, no remote code.
+Price History ID shows price history on supported marketplace product pages. Browsing without a website account stays local. Signed-in observations sync to pricehistory.id and may contribute listing prices and observation times to its public catalog without revealing the contributor's account. No analytics, ads or remote code.
 
 ## Permission justifications
 
@@ -57,13 +57,13 @@ CWS asks for a sentence per permission; paste these.
 | `*://*.shopee.co.id/*` | Reads the same fields from Shopee product pages, using the structured data Shopee publishes in the page. |
 | `*://*.blibli.com/*` | Reads the same fields from Blibli product pages. |
 | `*://*.lazada.co.id/*` | Reads the same fields from Lazada product pages. |
-| `https://pricehistory.id/*` | Uploads the collected price points to the operator's own service so price history survives across devices. |
+| `https://pricehistory.id/*` | Checks website sign-in and syncs account-owned observations and price history; listing prices and observation times may appear in the public catalog without the account identity. |
 
 Single purpose statement: *the extension records and displays price history for products on Tokopedia, Shopee, Blibli, and Lazada.*
 
 ## Data disclosure
 
-What the extension sends to `pricehistory.id`, per the privacy policy: product URL, product name, product image URL, price, rating, and units sold — over HTTPS, with the extension's own credential. No personally identifying information, no authentication data, no health, financial, location, or communication data, no browsing history beyond the marketplace pages whose prices are read. Nothing is sold or shared with anyone but the operator's service. Collecting this is required for the extension's single purpose; there is no way to use the chart without it.
+When signed in, the extension sends the marketplace listing URL, price, capture timestamp, and available product name, marketplace image URL, rating and units sold to pricehistory.id over HTTPS. Requests carry the website session cookie and account ID for access control; they do not include an internal API key. Account identity is not displayed with publicly published listing prices and times. Signed-out observations remain local. The extension has no analytics or advertising; see the privacy policy for local retention and deletion choices.
 
 ## Screenshots
 
@@ -90,6 +90,6 @@ To regenerate them after a UI change:
 - [ ] Confirm the `/product/<slug>` deep link resolves on the live app — the extension's clickout is the revenue path, and the route was recovered from a January 2025 sitemap capture
 - [ ] Confirm `pricehistory.id` is reachable and accepting uploads
 - [ ] Privacy policy is public at the URL above
-- [ ] AMO: add the `data_collection_permissions` block (current lint notice) and address the `innerHTML` warning in `chart.ts`
+- [ ] AMO: confirm the existing Firefox ID and data-collection declarations match the submitted build
 - [ ] CWS: developer account, listing text, category, and the two screenshots
 - [ ] Bump the version and commit with `release: <version>` to produce the zips and the GitHub release

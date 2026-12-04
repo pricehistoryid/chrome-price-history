@@ -1,6 +1,6 @@
 import { sleep, waitForElement } from '../../utils';
 import { ProductData } from '../result';
-import { cleanPrice, safeGetHref, TOKOPEDIA_SELECTORS } from './clean';
+import { cleanPrice, cleanSold, safeGetHref, TOKOPEDIA_SELECTORS } from './clean';
 import { updateProductPrices } from '../../api';
 import { extractWithFallback } from '../fallback';
 
@@ -77,7 +77,8 @@ function parseCard(product: Element, imageUrl: string): ProductData | null {
       price: cleanPrice(priceText),
       imageUrl,
       rating: extractWithFallback(selectors.rating, product),
-      sold: extractWithFallback(selectors.sold, product)
+      sold: cleanSold(extractWithFallback(selectors.sold, product) ?? ''),
+      observedAt: new Date().toISOString(),
     };
 
     // Validate required fields

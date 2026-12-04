@@ -38,16 +38,17 @@ function isProductImage(url: string): boolean {
 
 /** The best product image the page offers, or '' rather than site art. */
 function productImageUrl(): string {
-  // Every Product block, not just the one carrying the name: a page can carry
-  // several, and the image is not always on the same one.
   const fromLd = jsonLdNodes('Product')
     .flatMap((block) => (Array.isArray(block.image) ? block.image : [block.image]));
-
+  let fallback = '';
   for (const candidate of [...fromLd, metaContent('og:image'), metaContent('twitter:image')]) {
     const url = httpsUrl(candidate);
-    if (url && isProductImage(url)) return url;
+    if (!url || !isProductImage(url)) continue;
+    // The catalog accepts lazcdn.com and lazada.co.id, not alicdn.com.
+    if (new URL(url).hostname !== 'laz-img-sg.alicdn.com') return url;
+    fallback ||= url;
   }
-  return '';
+  return fallback;
 }
 
 const LD_TIMEOUT_MS = 6000;

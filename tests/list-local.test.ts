@@ -11,8 +11,8 @@ vi.mock('../entrypoints/content/v3/scraper/tokopedia/search', () => ({
   ],
 }));
 
-it('keeps search-page observations locally when sync is signed out', async () => {
-  vi.resetModules();
+it('keeps search observations local when signed out and timestamps them before storage completes', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date('2026-12-04T10:00:00.000Z'));
   document.body.innerHTML = '';
   const saved: Record<string, unknown> = {};
   vi.stubGlobal('chrome', {
@@ -23,7 +23,10 @@ it('keeps search-page observations locally when sync is signed out', async () =>
     },
     storage: { local: {
       get: vi.fn(async () => ({ ...saved })),
-      set: vi.fn(async (items: Record<string, unknown>) => { Object.assign(saved, items); }),
+      set: vi.fn(async (items: Record<string, unknown>) => {
+        Object.assign(saved, items);
+        vi.setSystemTime(new Date('2026-12-05T10:00:00.000Z'));
+      }),
     } },
   });
   const { main } = await import('../entrypoints/content/v3/event-listener');
@@ -33,6 +36,9 @@ it('keeps search-page observations locally when sync is signed out', async () =>
     expect(history?.['https://www.tokopedia.com/shop/a-123']?.prevPrice[0].price).toBe(100);
     expect(history?.['https://www.tokopedia.com/shop/b-456']?.prevPrice[0].price).toBe(200);
   });
-  expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'UPDATE_PRODUCT_PRICE' }));
+  expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(expect.objectContaining({
+    type: 'UPDATE_PRODUCT_PRICE', payload: expect.arrayContaining([expect.objectContaining({ observed_at: expect.stringMatching(/^2026-12-04T10:00:00\.\d{3}Z$/) })]),
+  }));
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });

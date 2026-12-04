@@ -32,12 +32,14 @@ describe('readQueue', () => {
     expect(readQueue([price('invalid', 0), price('valid', 1000)])).toEqual([price('valid', 1000)]);
   });
 
-  it('keeps a YYYY-MM-DD day and drops anything else', () => {
+  it('keeps date-only and ISO timestamp observations but rejects malformed dates', () => {
     expect(readQueue([dated('keep', '2026-09-28')]).map((p) => p.observed_at)).toEqual(['2026-09-28']);
     // Entries queued before the field existed still drain, dated by arrival.
     expect(readQueue([price('legacy')]).map((p) => p.observed_at)).toEqual([undefined]);
     // A malformed day 400s the whole batch server-side, so it never leaves the queue.
-    expect(readQueue([dated('a', '2026-9-1'), dated('b', '2026-09-28T00:00:00Z')])).toEqual([]);
+    expect(readQueue([dated('a', '2026-9-1'), dated('b', '2026-09-28T00:00:00')])).toEqual([]);
+    expect(readQueue([dated('timestamp', '2026-12-04T17:35:21.123+07:00')])).toHaveLength(1);
+    expect(readQueue([dated('bad', '2026-12-04T17:35:21'), dated('bad2', 'not-a-date')])).toEqual([]);
   });
 });
 
@@ -61,6 +63,25 @@ describe('mergeIntoQueue', () => {
     expect(mergeIntoQueue([dated('a', '2026-09-20')], [dated('a', '2026-09-28', 3000)])).toEqual([
       dated('a', '2026-09-20'), dated('a', '2026-09-28', 3000),
     ]);
+  });
+
+  it('keeps the newest capture per Jakarta day without losing its timestamp or valid metadata', () => {
+    const earlier = { ...dated('a', '2026-12-04T16:00:00+07:00', 100), image_url: 'https://images.tokopedia.net/item.jpg' };
+    const later = { url: 'a', price: 200, observed_at: '2026-12-04T12:00:00Z' };
+    expect(mergeIntoQueue([earlier], [later])).toEqual([{ ...later, name: earlier.name, image_url: earlier.image_url, rating: earlier.rating, sold: earlier.sold }]);
+    expect(mergeIntoQueue([later], [earlier])).toEqual([{ ...later, name: earlier.name, image_url: earlier.image_url, rating: earlier.rating, sold: earlier.sold }]);
+    expect(mergeIntoQueue([later], [dated('a', '2026-12-04T18:00:00Z', 300)])).toHaveLength(2);
+  });
+
+  it('replays legacy date-only observations without inventing an instant', () => {
+    expect(mergeIntoQueue([], [dated('a', '2026-11-18')])).toEqual([dated('a', '2026-11-18')]);
+  });
+
+  it('collapses Lazada SKU aliases to one canonical listing before a retry', () => {
+    const url = 'https://www.lazada.co.id/products/phone-i123.html';
+    const older = dated('https://www.lazada.co.id/products/phone-i123-s1.html', '2026-12-04T09:00:00Z', 100);
+    const newer = dated('https://www.lazada.co.id/products/phone-i123-s2.html', '2026-12-04T10:00:00Z', 200);
+    expect(mergeIntoQueue([newer, older], [])).toEqual([{ ...newer, url }]);
   });
 
   it('treats a missing or malformed queue as empty', () => {

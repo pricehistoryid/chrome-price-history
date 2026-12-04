@@ -165,7 +165,7 @@ describe('scrapeLazadaPDP image shapes', () => {
 
     const result = await scrapeLazadaPDP(PRODUCT_URL);
 
-    expect(result?.imageUrl).toBe('https://laz-img-sg.alicdn.com/p/ae1600b454cdce0ce0a1900091528dfc.jpg');
+    expect(result?.imageUrl).toBe('https://img.lazcdn.com/g/p/ae1600b454cdce0ce0a1900091528dfc.jpg_720x720q80.jpg_.webp');
   });
 
   it('accepts the /g/p/ CDN shape when the structured data has nothing usable', async () => {

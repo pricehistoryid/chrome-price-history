@@ -235,6 +235,7 @@ async function processScraping(
 ) {
   disarmPriceWatcher();
   const result = await scrapePage(url);
+  const observedAt = new Date().toISOString();
 
   switch (result.pageType) {
     case 'pdp': {
@@ -258,7 +259,7 @@ async function processScraping(
       // The local observation must finish before merging account history.
       void ph.save(product, { print: (history) => {
         if (modal.dataset.productUrl === product.url) chart.print(history);
-      } }).then(() => {
+      } }, observedAt).then(() => {
         if (modal.style.display === 'block' && modal.dataset.productUrl === product.url) {
           void showAccountHistory(product.url, ph, chart);
         }
@@ -269,7 +270,7 @@ async function processScraping(
         const status = modal.querySelector<HTMLElement>('#price-history-status');
         if (status) status.textContent = 'Riwayat harga tidak dapat disimpan. Muat ulang halaman untuk mencoba lagi.';
       });
-      void updateProductPrice(product);
+      void updateProductPrice(product, observedAt);
 
       const watch = result.marketplace ? PRICE_WATCHERS[result.marketplace] : undefined;
       if (watch) {
@@ -284,8 +285,8 @@ async function processScraping(
     case 'search': {
       teardownModal();
       if (!result.result) return;
-      await ph.saveMany(result.result);
-      void updateProductPrices(result.result);
+      await ph.saveMany(result.result, observedAt);
+      void updateProductPrices(result.result, observedAt);
       break;
     }
 

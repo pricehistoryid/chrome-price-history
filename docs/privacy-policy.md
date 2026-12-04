@@ -1,37 +1,33 @@
 # Privacy Policy — Price History ID (browser extension)
 
-Last updated: 2026-10-03
+Last updated: 2026-12-05
 
-Draft for store submission. Review the contact section and the "what is sent" list against the deployed API before publishing.
+Store policy for the extension. Contact: https://github.com/pricehistoryid/chrome-price-history/issues.
 
 ## What stays on your device
 
-The extension uses `chrome.storage.local`, which keeps data on this machine and does not sync through your browser account. Removing the extension deletes it.
+The extension uses `chrome.storage.local`, which keeps data on this machine and does not sync through your browser account. Removing the extension deletes this local data, not prices already saved on the website.
 
 | Key | Contents | Why |
 |---|---|---|
-| `price_history` | For product pages you visit: the product URL, the prices recorded with their dates, and the lowest price seen | Draws the price chart and the popup summary |
-| `sync_queue` | Prices that could not be delivered to `pricehistory.id`, kept so they can be retried | Prevents collected prices from being lost |
+| `price_history` | Product URLs, recorded daily prices, and lowest prices | Draws the chart and popup summary |
+| `account_sync_queue`, `account_sync_rejected` | Captured product metadata, prices, timestamps and the website account ID that owns pending or rejected uploads | Retries only for the same account; reports rejected observations |
+| `sync_queue` | Older unowned observations; never uploaded automatically | Preserves legacy local data |
 | `floating_button_position` | The vertical position you dragged the price button to | Keeps the button where you put it |
 
 ## What is sent to pricehistory.id
 
-On product pages at Tokopedia, Shopee, Blibli, and Lazada — and on Tokopedia search results and wishlist pages — the extension uploads the following fields over HTTPS to `https://pricehistory.id/api/v1/price`:
+When you are signed in on pricehistory.id, visits to product pages on Tokopedia, Shopee, Blibli and Lazada, plus Tokopedia search and wishlist listings, send observations over HTTPS to `https://pricehistory.id/api/v1/account/prices`. Signed-out observations stay local. Each upload includes the listing URL, positive IDR price and capture timestamp; when available, it also includes the product name, marketplace image URL, rating and units sold. Unavailable metadata is omitted. Tracking parameters in listing and image URLs are removed before upload.
 
-- product URL
-- product name
-- product image URL
-- price
-- rating
-- number of units sold
+The extension checks your website session using its cookie and sends the matching account ID with requests. The service associates uploads and private history with that account; no internal API key is bundled with the extension. Website visitors may see the listing, its price and observation time in the public catalog, but not the contributing account. A successful upload can remain private until an unknown listing has both a name and a valid marketplace image.
 
-Nothing else is transmitted. The extension does not send page content, search terms, cookies, form input, or any account identity. Uploads carry the extension's own API credential, not yours, so they are not tied to a user account — but the product URLs you upload are linked to each other by arrival time.
+The extension does not upload form inputs, full page content or search query terms.
 
 ## What the extension does not do
 
 - No analytics, crash reporting, or advertising SDKs.
 - No reading of any page other than product pages on Tokopedia, Shopee, Blibli, and Lazada, plus Tokopedia search and wishlist pages.
-- No data shared with anyone other than `pricehistory.id`.
+- Public catalog prices are visible to website visitors; the contributor's account identity is not published.
 - No affiliate or referral links are generated today.
 
 ## Permissions and why they exist
@@ -45,9 +41,8 @@ Nothing else is transmitted. The extension does not send page content, search te
 | `*://*.shopee.co.id/*` | Reading prices from Shopee product pages |
 | `*://*.blibli.com/*` | Reading prices from Blibli product pages |
 | `*://*.lazada.co.id/*` | Reading prices from Lazada product pages |
-| `https://pricehistory.id/*` | Uploading collected prices |
+| `https://pricehistory.id/*` | Checking website sign-in, uploading account-owned prices and reading account history |
 
 ## Your choices
 
-- Uninstall the extension to delete everything stored locally.
-- There is no account to delete. To request removal of prices uploaded from your browsing, open an issue at https://github.com/pricehistoryid/chrome-price-history/issues and describe the product URLs involved.
+- Uninstall the extension to delete local data. For website account or uploaded-price deletion requests, contact https://github.com/pricehistoryid/chrome-price-history/issues without posting passwords or session cookies.

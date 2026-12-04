@@ -104,8 +104,11 @@ A browser extension for tracking price history on Indonesian online marketplaces
    unowned `price_history` storage key. Failed uploads are retried only under
    their originating account; permanently rejected observations stay local
    with a visible count instead of blocking later uploads. The older unowned
-   `sync_queue` stays local and is never uploaded automatically. The API's
-   `INTERNAL_API_KEY` is server-only: do not put it in any `VITE_` variable.
+   `sync_queue` stays local and is never uploaded automatically. Signed-in
+   uploads can contribute listing prices and capture times to the public catalog
+   without showing the contributing account; new listings need a valid product
+   name and marketplace image first. See [privacy policy](docs/privacy-policy.md).
+   The API's `INTERNAL_API_KEY` is server-only: do not put it in any `VITE_` variable.
 
 3. Development server:
    ```bash

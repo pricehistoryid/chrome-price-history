@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+- Signed-in price observations can now contribute to the public product history without showing the contributor's account. Uploads keep the original capture time, including after retries; signed-out observations remain local.
+
 ## [1.2.0] - 2026-12-01
 - Extension uploads and remote history now use the signed-in PriceHistory.id account, not an embedded shared bearer. Signed-out browsing remains local, including search and wishlist observations; private remote prices never enter unowned local storage, retries preserve the latest same-day price, permanent rejections are kept locally and shown in the popup, and legacy unowned retries are quarantined.
 - Development extension builds now open the localhost website for sign-in and product links, matching their localhost session API; production builds point both at pricehistory.id.

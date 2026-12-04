@@ -23,14 +23,9 @@ export function waitForElement<T extends Element>(
   });
 }
 
-/**
- * The browser's local calendar day as `YYYY-MM-DD` — the same date the local
- * price history is keyed by, and the shape the API's `observed_at` expects.
- */
+/** The API buckets account prices by Jakarta calendar day. */
 export function localDateString(now: Date = new Date()): string {
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString()
-    .split('T')[0];
+  return new Date(now.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
 }
 
 export function sleep(ms: number): Promise<void> {

@@ -66,6 +66,15 @@ describe('PriceHistory.save', () => {
     expect(store.price_history[products[2].url]).toBeUndefined();
     expect(chrome.storage.local.set).toHaveBeenCalledTimes(1);
   });
+
+  it('keys local and account history to the same Jakarta capture day', async () => {
+    const ph = new PriceHistory();
+    const url = 'https://www.tokopedia.com/shop/clock-123';
+    await ph.save({ url, name: 'Clock', price: 100 }, { print: vi.fn() }, '2026-11-17T17:30:00.000Z');
+    expect(store.price_history[url].prevPrice[0].time).toBe('2026-11-18');
+    await ph.saveMany([{ url, name: 'Clock', price: 200 }], '2026-11-18T16:30:00.000Z');
+    expect(store.price_history[url].prevPrice).toHaveLength(1);
+  });
 });
 describe('migratePriceData', () => {
   it('converts a legacy value record to price', () => {

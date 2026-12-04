@@ -154,8 +154,28 @@ it('sends the newest same-day price instead of replaying an older queued one', a
   expect(await send({ type: 'UPDATE_PRODUCT_PRICE', payload: [{ ...price, price: 120000 }] })).toMatchObject({ success: true });
   const posts = fetches.filter(({ init }) => init.method === 'POST');
   expect(posts).toHaveLength(1);
-  expect(JSON.parse(String(posts[0].init.body))).toEqual([{ url: price.url, price: 120000, observed_at: price.observed_at }]);
+  expect(JSON.parse(String(posts[0].init.body))).toEqual([{
+    url: price.url, name: price.name, price: 120000, observed_at: price.observed_at,
+  }]);
   expect(stored.account_sync_queue).toMatchObject({ 'account-a': [] });
+});
+
+it('preserves rich fields and capture timestamp after an offline retry', async () => {
+  const rich = { ...price, image_url: 'https://images.tokopedia.net/item.jpg', rating: 4.5, sold: 23, observed_at: '2026-12-04T14:35:21.123+07:00' };
+  const { send, fetches, stored, setUploadStatus } = await worker('account-a', 503);
+  expect(await send({ type: 'UPDATE_PRODUCT_PRICE', payload: [rich] })).toMatchObject({ success: false });
+  expect(stored.account_sync_queue).toMatchObject({ 'account-a': [rich] });
+  setUploadStatus(200);
+  expect(await send({ type: 'UPDATE_PRODUCT_PRICE', payload: [{ ...price, url: 'https://www.tokopedia.com/shop/another-123' }] })).toMatchObject({ success: true });
+  expect(JSON.parse(String(fetches.filter(({ init }) => init.method === 'POST').at(-1)!.init.body))).toContainEqual(rich);
+});
+
+it('removes old queued product and image tracking tokens before upload', async () => {
+  const tracked = { ...price, url: `${price.url}?utm_source=share`, image_url: 'https://images.tokopedia.net/item.jpg?token=private' };
+  const { send, fetches } = await worker('account-a', 200, false, { 'account-a': [tracked] });
+  await send({ type: 'UPDATE_PRODUCT_PRICE', payload: [{ ...price, url: 'https://www.tokopedia.com/shop/other-123' }] });
+  const body = JSON.parse(String(fetches.find(({ init }) => init.method === 'POST')?.init.body));
+  expect(body).toContainEqual({ url: price.url, name: price.name, image_url: 'https://images.tokopedia.net/item.jpg', price: price.price, observed_at: price.observed_at });
 });
 
 it('uploads valid observations even when one queued item is rejected', async () => {

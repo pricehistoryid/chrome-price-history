@@ -1,10 +1,7 @@
 import { localDateString } from './utils';
+import type { ProductData as ScrapedProduct } from './scraper/result';
 
-interface ProductData {
-  url: string;
-  name: string;
-  price: number | string;
-}
+type ProductData = Pick<ScrapedProduct, 'url' | 'name' | 'price' | 'observedAt'>;
 
 export interface PriceData {
   time: string;
@@ -106,19 +103,20 @@ export class PriceHistory {
   // ponytail: serializes the read-modify-write in save()
   private queue: Promise<void> = Promise.resolve();
 
-  save(productData: ProductData, chart: { print: (data: StoredProduct) => void }): Promise<void> {
-    const next = this.queue.then(() => this.saveNow(productData, chart));
+  save(productData: ProductData, chart: { print: (data: StoredProduct) => void }, observedAt = new Date().toISOString()): Promise<void> {
+    const next = this.queue.then(() => this.saveNow(productData, chart, observedAt));
     this.queue = next.catch(() => {});
     return next;
   }
 
-  saveMany(products: ProductData[]): Promise<void> {
+  saveMany(products: ProductData[], observedAt = new Date().toISOString()): Promise<void> {
     const next = this.queue.then(async () => {
       const stored = await chrome.storage.local.get(['price_history']);
       const history = (stored.price_history ?? {}) as Record<string, StoredProduct>;
-      const day = localDateString();
       let changed = false;
-      for (const product of products) changed = this.recordPrice(history, product, day) || changed;
+      for (const product of products) {
+        changed = this.recordPrice(history, product, localDateString(new Date(product.observedAt ?? observedAt))) || changed;
+      }
       if (changed) await chrome.storage.local.set({ price_history: prunePriceHistory(history) });
     });
     this.queue = next.catch(() => {});
@@ -151,7 +149,7 @@ export class PriceHistory {
     return changed;
   }
 
-  private async saveNow(productData: ProductData, chart: { print: (data: StoredProduct) => void }): Promise<void> {
+  private async saveNow(productData: ProductData, chart: { print: (data: StoredProduct) => void }, observedAt: string): Promise<void> {
     const url = productData.url;
     if (this.currentUrl !== url) this.ph = undefined;
     this.currentUrl = url;
@@ -159,7 +157,7 @@ export class PriceHistory {
     this.remoteAccountId = undefined;
     const result = await chrome.storage.local.get(['price_history']);
     const history = (result.price_history ?? {}) as Record<string, StoredProduct>;
-    if (this.recordPrice(history, productData, localDateString())) {
+    if (this.recordPrice(history, productData, localDateString(new Date(observedAt)))) {
       const pruned = prunePriceHistory(history);
       await chrome.storage.local.set({ price_history: pruned });
       this.ph = pruned[url] ?? history[url];

@@ -3,6 +3,7 @@ import {
   ACCOUNT_SYNC_REJECTED_KEY,
   ACCOUNT_SYNC_QUEUE_KEY,
   batchForUpload,
+  catalogImageUrl,
   mergeIntoQueue,
   readQueue,
   type QueuedPrice
@@ -108,7 +109,23 @@ async function postPrices(batch: QueuedPrice[], id: string): Promise<string> {
     method: 'POST',
     credentials: 'include',
     headers: { 'X-PriceHistory-Account': id, 'Content-Type': 'application/json' },
-    body: JSON.stringify(batch.map(({ url, price, observed_at }) => ({ url, price, observed_at }))),
+    body: JSON.stringify(batch.map(({ url, price, observed_at, name, image_url, rating, sold }) => {
+      const image = catalogImageUrl(image_url);
+      let cleanUrl = url;
+      try {
+        const listing = new URL(url);
+        listing.search = '';
+        listing.hash = '';
+        cleanUrl = listing.toString();
+      } catch { /* The API quarantines invalid legacy URLs. */ }
+      return {
+        url: cleanUrl, price, observed_at,
+        ...(name?.trim() && { name: name.trim() }),
+        ...(image && { image_url: image }),
+        ...(typeof rating === 'number' && rating > 0 && rating <= 5 && { rating }),
+        ...(typeof sold === 'number' && Number.isInteger(sold) && sold > 0 && { sold }),
+      };
+    })),
   };
   const response = await fetch(apiUrl(), request);
   if (!response.ok) {

@@ -6,4 +6,5 @@ export interface ProductData {
   rating?: string | number | null;
   sold?: string | number | null;
   promos?: string[];
+  observedAt?: string;
 }
