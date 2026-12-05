@@ -4,8 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
-
+## [1.2.1] - 2026-12-05
 - Signed-in price observations can now contribute to the public product history without showing the contributor's account. Uploads keep the original capture time, including after retries; signed-out observations remain local.
 
 ## [1.2.0] - 2026-12-01
